@@ -29,12 +29,12 @@ class Translator
      * @param $options TranslatorOptions | null
      * @throws LaraException
      */
-    public function __construct($auth, $options = null)
+    public function __construct($auth, $options = null, $connectTimeout = 3, $timeout = 30)
     {
         $serverUrl = $options ? $options->getServerUrl() : null;
         $serverUrl = $serverUrl ?: 'https://api.laratranslate.com';
 
-        $this->client = new Internal\HttpClient($serverUrl, $auth);
+        $this->client = new Internal\HttpClient($serverUrl, $auth, $connectTimeout, $timeout);
 
         $this->memories = new Memories($this->client);
         $this->documents = new Documents($this->client);

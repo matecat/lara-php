@@ -18,13 +18,16 @@ class HttpClient
     private $extraHeaders = [];
     private $curl;
 
+    private $timeout;
+    private $connectTimeout;
+
     /**
      * HttpClient constructor
      * @param string $baseUrl Base API URL
      * @param AccessKey|AuthToken|null $auth Authentication method
      * @throws LaraException
      */
-    public function __construct($baseUrl, $auth = null)
+    public function __construct($baseUrl, $auth = null, $connectTimeout = 3, $timeout = 30)
     {
         while (substr($baseUrl, -1) == '/')
             $baseUrl = substr($baseUrl, 0, -1);
@@ -39,6 +42,8 @@ class HttpClient
             throw new LaraException('No authentication method provided');
         }
 
+        $this->connectTimeout = $connectTimeout;
+        $this->timeout = $timeout;
         $this->curl = curl_init();
     }
 
@@ -236,6 +241,8 @@ class HttpClient
             CURLOPT_HTTPHEADER => array_map(function ($key, $value) {
                 return "$key: $value";
             }, array_keys($requestHeaders), $requestHeaders),
+            CURLOPT_CONNECTTIMEOUT => $this->connectTimeout,
+            CURLOPT_TIMEOUT => $this->timeout
         ];
 
         if ($returnStream) {
@@ -474,7 +481,9 @@ class HttpClient
             CURLOPT_HTTPHEADER => array_map(function ($key, $value) {
                 return "$key: $value";
             }, array_keys($headers), $headers),
-            CURLOPT_HEADERFUNCTION => $headerCallback
+            CURLOPT_HEADERFUNCTION => $headerCallback,
+            CURLOPT_CONNECTTIMEOUT => $this->connectTimeout,
+            CURLOPT_TIMEOUT => $this->timeout
         ];
 
         if ($body !== null) {
