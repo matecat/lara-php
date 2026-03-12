@@ -239,7 +239,7 @@ class HttpClient
             CURLOPT_URL => $url,
             CURLOPT_RETURNTRANSFER => $returnStream ? false : 1,
             CURLOPT_HTTPHEADER => array_map(function ($key, $value) {
-                return "$key: $value";
+                return ($value === '' || $value === null) ? "$key;" : "$key: $value";
             }, array_keys($requestHeaders), $requestHeaders),
             CURLOPT_CONNECTTIMEOUT => $this->connectTimeout,
             CURLOPT_TIMEOUT => $this->timeout
@@ -479,7 +479,7 @@ class HttpClient
             CURLOPT_RETURNTRANSFER => 1,
             CURLOPT_CUSTOMREQUEST => strtoupper($method),
             CURLOPT_HTTPHEADER => array_map(function ($key, $value) {
-                return "$key: $value";
+                return ($value === '' || $value === null) ? "$key;" : "$key: $value";
             }, array_keys($headers), $headers),
             CURLOPT_HEADERFUNCTION => $headerCallback,
             CURLOPT_CONNECTTIMEOUT => $this->connectTimeout,
